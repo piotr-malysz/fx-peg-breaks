@@ -3,6 +3,7 @@
 Data lags: exchange rates and interest rates to the end of t-1, CPI and reserves to the end of t-2."""
 import numpy as np
 import pandas as pd
+import pycountry_convert as pcc
 
 from . import config as C
 from .data import log_or_nan
@@ -152,3 +153,52 @@ def horizon_labels(f, h):
     ev = f.set_index(["country", "month"])["event"]
     return np.array([any(ev.get((c, m + k), False) for k in range(h))
                      for c, m in zip(f["country"], f["month"], strict=True)]).astype(int)
+
+
+def continent(iso2):
+    try:
+        return pcc.country_alpha2_to_continent_code(iso2)
+    except (KeyError, TypeError):
+        return "other"
+
+
+def add_context(f, p_rt, d):
+    """Features from outside the country, known at the end of t-1 (commodity terms of trade at t-2). p_rt must mark
+    breaks in recent, not yet classified months too, since they are counted for contagion.
+      - cont_region3 / cont_global3 / cont_anchor3: peg breaks in other countries of the same continent / anywhere /
+        with the same anchor in t-3..t-1 (Eichengreen, Rose and Wyplosz 1996; Glick and Rose 1999)
+      - past_breaks_60: the country's own breaks in the previous 60 months
+      - us_rate_ch6: 6-month change of the US 3-month bill rate; vix; dollar12 (broad dollar, 12-month log change);
+        oil12 (WTI, 12-month log change)
+      - ctot12: 12-month log change of the country's commodity terms of trade (Gruss and Kebhaj)"""
+    f = f.copy()
+    meta = p_rt.drop_duplicates("country").set_index("country")
+    cont = meta["iso2"].map(continent)
+    ev = p_rt[p_rt["event"]][["country", "month", "anchor"]].assign(cont=lambda e: e["country"].map(cont))
+    by_cont = ev.groupby(["cont", "month"]).size()
+    by_anc = ev.groupby(["anchor", "month"]).size()
+    by_all = ev.groupby("month").size()
+    own = ev.groupby(["country", "month"]).size()
+    lags = (1, 2, 3)
+    rows = list(zip(f["country"], f["month"], f["anchor"], strict=True))
+    own3 = [sum(own.get((c, m - k), 0) for k in lags) for c, m, _ in rows]
+    f["cont_region3"] = [sum(by_cont.get((cont.get(c), m - k), 0) for k in lags) - o for (c, m, _), o in zip(rows, own3, strict=True)]
+    f["cont_global3"] = [sum(by_all.get(m - k, 0) for k in lags) - o for (_, m, _), o in zip(rows, own3, strict=True)]
+    f["cont_anchor3"] = [sum(by_anc.get((a, m - k), 0) for k in lags) - o if isinstance(a, str) else 0
+                         for (_, m, a), o in zip(rows, own3, strict=True)]
+    f["past_breaks_60"] = [sum(own.get((c, m - k), 0) for k in range(1, 61)) for c, m, _ in rows]
+    g = d["global"]
+    vix = g["VIXCLS"].combine_first(g["VXOCLS"])
+    dl = np.log(g["TWEXBMTH"]).diff().where(g.index < pd.Period("2006-01", "M"), np.log(g["DTWEXBGS"]).diff())
+    dollar12 = dl.rolling(12).sum()
+    oil = np.log(g["WTISPLC"])
+    f["us_rate_ch6"] = [g["TB3MS"].get(m - 1, np.nan) - g["TB3MS"].get(m - 7, np.nan) for m in f["month"]]
+    f["vix"] = [vix.get(m - 1, np.nan) for m in f["month"]]
+    f["dollar12"] = [dollar12.get(m - 1, np.nan) for m in f["month"]]
+    f["oil12"] = [oil.get(m - 1, np.nan) - oil.get(m - 13, np.nan) for m in f["month"]]
+    ct = log_or_nan(d["ctot"])
+    ct = ct.reindex(pd.period_range(ct.index.min(), max(ct.index.max(), f["month"].max()), freq="M")).ffill(limit=4)
+    iso3 = f["country"].map(meta["iso3"])
+    f["ctot12"] = [ct[i].get(m - 2, np.nan) - ct[i].get(m - 14, np.nan) if i in ct.columns else np.nan
+                   for i, m in zip(iso3, f["month"], strict=True)]
+    return f

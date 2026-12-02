@@ -157,14 +157,67 @@ Convex or shape terms against their linear counterpart:
     0.0300 3 months                 M7 + reserve fatigue (R2)                        M7 + reserve cycles, linear (R1)    1.88   -1.86     5.66
     0.0300 3 months M7 + pressure over the spell, convex (E2)               M7 + pressure over the spell, linear (E1)    1.12   -2.55     4.83 
 
-Final model, out of sample, 3 months: {'events_3m': 433, 'share_in_top_decile': np.float64(0.321), 'rate_top_decile': np.float64(0.078), 'rate_all': np.float64(0.024), 'calibration_intercept': -0.743, 'calibration_slope': 0.83, 'median_percentile_0m_before': 0.817, 'median_percentile_3m_before': 0.779, 'median_percentile_6m_before': 0.778, 'median_percentile_12m_before': 0.73} 
+== Additions from the literature (penalised logit, C = 0.03) ==
+ horizon                                                               model  gain_vs_ref  ci_low  ci_high  brier  pr_auc
+ 1 month                                                    M7 + regime type       0.0000  0.0000   0.0000 0.0083  0.0275
+ 1 month                         + peg breaks in the same region (contagion)         8.17    1.26    15.81 0.0083  0.0309
+ 1 month                                               + peg breaks anywhere         3.40    0.77     6.51 0.0083  0.0290
+ 1 month                                   + peg breaks with the same anchor         4.66   -0.26     9.95 0.0083  0.0301
+ 1 month                                    + own breaks in the last 5 years         1.70   -2.43     6.41 0.0083  0.0279
+ 1 month                                   + US 3-month rate, 6-month change         3.24    1.83     4.67 0.0083  0.0285
+ 1 month                                                               + VIX         2.86   -2.80     8.36 0.0083  0.0281
+ 1 month                                     + broad dollar, 12-month change        -1.77   -5.81     2.12 0.0083  0.0267
+ 1 month                                              + oil, 12-month change        -0.61   -3.01     1.89 0.0083  0.0275
+ 1 month                         + commodity terms of trade, 12-month change         2.09  0.0211     4.87 0.0083  0.0283
+ 1 month M8 = M7 + regime type + regional contagion, US rate, terms of trade        12.39    4.99    20.61 0.0083  0.0322
+ 1 month                                      gradient boosting, M7 features         2.17  -16.25    20.50 0.0084  0.0266
+ 1 month                                      gradient boosting, M8 features        13.54   -9.70    35.82 0.0083  0.0279
+3 months                                                    M7 + regime type       0.0000  0.0000   0.0000 0.0238  0.0735
+3 months                         + peg breaks in the same region (contagion)        11.31   -1.11    24.90 0.0237  0.0779
+3 months                                               + peg breaks anywhere         2.51   -3.02     8.34 0.0238  0.0738
+3 months                                   + peg breaks with the same anchor         8.25   -3.57    22.07 0.0238  0.0762
+3 months                                    + own breaks in the last 5 years         4.45   -8.29    19.11 0.0236  0.0745
+3 months                                   + US 3-month rate, 6-month change        14.49    8.23    20.69 0.0237  0.0758
+3 months                                                               + VIX        -2.32  -22.49    16.97 0.0238  0.0720
+3 months                                     + broad dollar, 12-month change       -11.33  -22.34    -1.23 0.0238  0.0710
+3 months                                              + oil, 12-month change        -3.53   -8.16     0.75 0.0238  0.0728
+3 months                         + commodity terms of trade, 12-month change         6.58   -0.58    15.32 0.0237  0.0748
+3 months M8 = M7 + regime type + regional contagion, US rate, terms of trade        28.99   13.89    46.24 0.0236  0.0826
+3 months                                      gradient boosting, M7 features         7.83  -40.23    57.20 0.0237  0.0726
+3 months                                      gradient boosting, M8 features        27.56  -29.29    91.00 0.0236  0.0754
+Gain by test decade and without the country that contributes most:
+ horizon                                                               model   1990s   2000s  2010s   2020s  without_best_country   best_country
+ 1 month                         + peg breaks in the same region (contagion)    1.55    7.82 0.0012   -1.20                  6.88   Korea, South
+ 1 month                                               + peg breaks anywhere   -0.93    1.16   0.90    2.27                  2.59     Kazakhstan
+ 1 month                                   + peg breaks with the same anchor    0.20    3.81   1.78   -1.13                  3.29   Korea, South
+ 1 month                                    + own breaks in the last 5 years    2.18   -0.18  -0.14   -0.16                  0.77         Latvia
+ 1 month                                   + US 3-month rate, 6-month change    0.14    1.61   0.62    0.86                  2.89         Norway
+ 1 month                                                               + VIX  0.0858  0.0297   3.52   -0.77                  1.91           Iran
+ 1 month                                     + broad dollar, 12-month change   -2.09    0.97  -0.93    0.29                 -2.40           Iran
+ 1 month                                              + oil, 12-month change   -0.28 -0.0468  -0.38  0.0936                 -1.09     Kazakhstan
+ 1 month                         + commodity terms of trade, 12-month change -0.0252    0.79   1.56   -0.24                  1.13     Kazakhstan
+ 1 month M8 = M7 + regime type + regional contagion, US rate, terms of trade    1.69    9.44   2.12   -0.87                 11.05     Kazakhstan
+3 months                         + peg breaks in the same region (contagion)    0.95   13.26   0.66   -3.55                  8.25   Korea, South
+3 months                                               + peg breaks anywhere   -1.99    1.34   2.84    0.32                  1.03     Kazakhstan
+3 months                                   + peg breaks with the same anchor   -1.29    8.77   4.12   -3.35                  4.29   Korea, South
+3 months                                    + own breaks in the last 5 years    7.09   -0.90  -0.78   -0.97                  1.29         Latvia
+3 months                                   + US 3-month rate, 6-month change    0.30    7.00   3.19    4.00                 13.21         Norway
+3 months                                                               + VIX   -2.45   -3.90   7.39   -3.35                 -4.65           Iran
+3 months                                     + broad dollar, 12-month change   -6.69   -2.45  -2.28  0.0906                -12.99           Iran
+3 months                                              + oil, 12-month change   -0.75   -2.67   0.16   -0.27                 -4.02 Czech Republic
+3 months                         + commodity terms of trade, 12-month change    0.29    1.49   5.25   -0.44                  3.85     Kazakhstan
+3 months M8 = M7 + regime type + regional contagion, US rate, terms of trade    1.82   19.10   8.08 -0.0121                 25.70     Kazakhstan 
+
+In sample, 3 months, clustered by country: [{'added': 'cont_region3', 'lr': np.float64(27.68), 'z_cont_region3': np.float64(3.59)}, {'added': 'us_rate_ch6', 'lr': np.float64(32.96), 'z_us_rate_ch6': np.float64(-3.88)}, {'added': 'ctot12', 'lr': np.float64(8.97), 'z_ctot12': np.float64(-2.2)}] 
+
+Final model, out of sample, 3 months: {'events_3m': 433, 'share_in_top_decile': np.float64(0.339), 'rate_top_decile': np.float64(0.083), 'rate_all': np.float64(0.024), 'calibration_intercept': -0.645, 'calibration_slope': 0.848, 'median_percentile_0m_before': 0.822, 'median_percentile_3m_before': 0.773, 'median_percentile_6m_before': 0.763, 'median_percentile_12m_before': 0.751} 
 
 Break rate within 3 months by decade: {1970: 0.0592, 1980: 0.0441, 1990: 0.034, 2000: 0.0235, 2010: 0.0197, 2020: 0.0178}
               training  logloss  gain_vs_expanding  ci_low  ci_high  mean_prediction  realised_rate  calibration_intercept  calibration_slope
-      expanding window     0.11             0.0000  0.0000   0.0000           0.0298         0.0244                  -0.74               0.83
-         last 20 years     0.11             -19.55  -49.63     9.38           0.0279         0.0244                  -1.01               0.73
-         last 15 years     0.11               3.11  -31.05    40.04           0.0259         0.0244                  -0.79               0.77
-expanding + time trend     0.11              -5.07  -32.31    20.91           0.0234         0.0244                  -0.68               0.78 
+      expanding window     0.11             0.0000  0.0000   0.0000           0.0286         0.0244                  -0.64               0.85
+         last 20 years     0.11             -23.36  -52.64     1.21           0.0276         0.0244                  -0.93               0.74
+         last 15 years     0.11              -1.27  -34.53    32.22           0.0258         0.0244                  -0.73               0.79
+expanding + time trend     0.11             -14.73  -37.87     7.31           0.0236         0.0244                  -0.63               0.80 
 
 == Power: synthetic events on the real covariates ==
 truth   beta  M3-M1  M3-M1 significant  M3-M2 significant  M5-M3 significant
@@ -189,23 +242,23 @@ United Arab Emirates                2.00                        none            
              Nigeria                7.00 2014-11 (6%), 2015-03 (15%)                 -0.36     False
               Angola                6.00                        none                 -0.29     False 
 
-== Watchlist: M7 + regime type, fitted on all classified months, 3-month horizon ==
+== Watchlist: M8 = M7 + regime type + regional contagion, US rate, terms of trade, fitted on all classified months, 3-month horizon ==
 30 managed currencies scored with data to 2026-11-24; IRR regime as of 2025-12.
-       country anchor  regime_prev  spell_months   last_day            type  p_break_3m  vs_base_rate  p_break_3m_recalibrated    dep1  vol22  rer_dev    res6  spread
-       Algeria    EUR        11.00           135 2026-11-04 band (IRR 9-11)      0.0915          3.14                   0.0662  0.0061 0.0044   0.0284 -0.0392   -0.71
-  Korea, South    NaN        11.00            23 2026-11-24 band (IRR 9-11)      0.0330          1.13                   0.0281  0.0047 0.0048   0.0316  0.0298   -0.87
-       Iceland    EUR        11.00            80 2026-11-24 band (IRR 9-11)      0.0291          1.00                   0.0253  0.0045 0.0017     0.13  0.0086    5.71
-     Mauritius    USD         8.00           140 2026-11-24    peg or crawl      0.0283          0.97                   0.0247 -0.0158 0.0077  -0.0044    0.10   -0.71
-        Poland    EUR        11.00            80 2026-11-24 band (IRR 9-11)      0.0227          0.78                   0.0205  0.0130 0.0028   0.0435  0.0044    1.25
-         China    USD         3.00           394 2026-11-24    peg or crawl      0.0217          0.75                   0.0198  0.0050 0.0010  -0.0301     NaN   -2.61
-   Philippines    USD         8.00           313 2026-11-24    peg or crawl      0.0215          0.74                   0.0196 -0.0022 0.0033  -0.0746 -0.0345    0.68
-   New Zealand    AUD        11.00            83 2026-11-24 band (IRR 9-11)      0.0204          0.70                   0.0188 -0.0183 0.0044      NaN -0.0474   -1.55
-       Uruguay    USD        11.00            80 2026-11-20 band (IRR 9-11)      0.0204          0.70                   0.0188  0.0097 0.0015   0.0108 -0.0252    1.63
-      Malaysia    CNY        11.00           119 2026-11-24 band (IRR 9-11)      0.0185          0.63                   0.0173  0.0017 0.0023   0.0554  0.0238    1.24
-Czech Republic    EUR        11.00            80 2026-11-24 band (IRR 9-11)      0.0181          0.62                   0.0170  0.0029 0.0015   0.0086 -0.0160    1.27
-United Kingdom    EUR        11.00            83 2026-11-24 band (IRR 9-11)      0.0180          0.62                   0.0169  0.0033 0.0017   0.0527 -0.0092     NaN
-        Canada    USD        11.00            83 2026-11-24 band (IRR 9-11)      0.0176          0.60                   0.0167  0.0166 0.0028  -0.0572 -0.0044   -1.67
-        Sweden    EUR        11.00           215 2026-11-24 band (IRR 9-11)      0.0168          0.58                   0.0160  0.0263 0.0029  -0.0449 -0.0075   -0.61
-   Switzerland    EUR        11.00           216 2026-11-24 band (IRR 9-11)      0.0156          0.53                   0.0150  0.0030 0.0027  -0.0054  0.0110   -2.68 
+       country anchor  regime_prev  spell_months   last_day            type  p_break_3m  vs_base_rate  p_break_3m_recalibrated    dep1  vol22  rer_dev    res6  spread  cont_region3  us_rate_ch6  ctot12
+       Algeria    EUR        11.00           135 2026-11-04 band (IRR 9-11)      0.0657          2.26                   0.0524  0.0061 0.0044   0.0284 -0.0392   -0.71             1         0.52  0.0662
+     Mauritius    USD         8.00           140 2026-11-24    peg or crawl      0.0292          1.00                   0.0262 -0.0158 0.0077  -0.0044    0.10   -0.71             1         0.52 -0.0269
+  Korea, South    NaN        11.00            23 2026-11-24 band (IRR 9-11)      0.0279          0.96                   0.0252  0.0047 0.0048   0.0316  0.0298   -0.87             0         0.52 -0.0165
+       Iceland    EUR        11.00            80 2026-11-24 band (IRR 9-11)      0.0229          0.79                   0.0214  0.0045 0.0017     0.13  0.0086    5.71             0         0.52 -0.0068
+        Poland    EUR        11.00            80 2026-11-24 band (IRR 9-11)      0.0171          0.59                   0.0166  0.0130 0.0028   0.0435  0.0044    1.25             0         0.52 -0.0016
+         China    USD         3.00           394 2026-11-24    peg or crawl      0.0156          0.54                   0.0154  0.0050 0.0010  -0.0301     NaN   -2.61             0         0.52 -0.0038
+       Uruguay    USD        11.00            80 2026-11-20 band (IRR 9-11)      0.0153          0.52                   0.0151  0.0097 0.0015   0.0108 -0.0252    1.63             0         0.52  0.0002
+   New Zealand    AUD        11.00            83 2026-11-24 band (IRR 9-11)      0.0152          0.52                   0.0151 -0.0183 0.0044      NaN -0.0474   -1.55             0         0.52 -0.0003
+   Philippines    USD         8.00           313 2026-11-24    peg or crawl      0.0149          0.51                   0.0148 -0.0022 0.0033  -0.0746 -0.0345    0.68             0         0.52 -0.0120
+Czech Republic    EUR        11.00            80 2026-11-24 band (IRR 9-11)      0.0143          0.49                   0.0143  0.0029 0.0015   0.0086 -0.0160    1.27             0         0.52 -0.0103
+United Kingdom    EUR        11.00            83 2026-11-24 band (IRR 9-11)      0.0132          0.45                   0.0134  0.0033 0.0017   0.0527 -0.0092     NaN             0         0.52  0.0000
+        Canada    USD        11.00            83 2026-11-24 band (IRR 9-11)      0.0130          0.45                   0.0132  0.0166 0.0028  -0.0572 -0.0044   -1.67             0         0.52  0.0099
+      Malaysia    CNY        11.00           119 2026-11-24 band (IRR 9-11)      0.0129          0.44                   0.0131  0.0017 0.0023   0.0554  0.0238    1.24             0         0.52  0.0225
+        Sweden    EUR        11.00           215 2026-11-24 band (IRR 9-11)      0.0124          0.43                   0.0127  0.0263 0.0029  -0.0449 -0.0075   -0.61             0         0.52 -0.0041
+       Albania    EUR         4.00            39 2026-11-20    peg or crawl      0.0121          0.42                   0.0124 -0.0109 0.0022     0.14    0.10     NaN             0         0.52 -0.0059 
 
-Done in 351s. Results in results/
+Done in 466s. Results in results/

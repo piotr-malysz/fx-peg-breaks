@@ -18,6 +18,8 @@ IMF_RESERVES_URL = IMF + "IL,13.0.1/.RXF11_REVS.USD.M"
 IMF_RATES_URLS = {"money_market": IMF + "MFS_IR,9.0.0/.MMRT_RT_PT_A_PT.M",
                   "discount": IMF + "MFS_IR,9.0.0/.DISR_RT_PT_A_PT.M"}
 IMF_CPI_URL = IMF + "CPI,5.0.0/.CPI._T.IX.M"
+# Gruss and Kebhaj commodity terms of trade, trade-weighted by GDP, fixed weights
+IMF_CTOT_URL = "https://api.imf.org/external/sdmx/2.1/data/IMF.RES,CTOT,5.0.1/.CEMPI_CTOTXM_GDP.R_FW_IX.M"
 FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}"
 # OECD 3-month interbank rates (via FRED), used where the IMF has no money-market or discount rate
 OECD_3M = {"DEU": "DE", "GBR": "GB", "FRA": "FR", "ITA": "IT", "ESP": "ES", "PRT": "PT", "IRL": "IE", "SWE": "SE",

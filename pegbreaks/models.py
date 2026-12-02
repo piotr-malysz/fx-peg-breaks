@@ -2,6 +2,7 @@
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
+from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score
 
@@ -33,6 +34,15 @@ def design(f):
     for c in ("R1", "R2", "E1", "E2"):
         X[c] = np.log1p(col(c).fillna(0))
     X["emp_last"] = col("emp_last").clip(-5, 5).fillna(0)
+    for c in ("cont_region3", "cont_global3", "cont_anchor3", "past_breaks_60"):
+        X[c] = np.log1p(col(c).fillna(0).clip(lower=0))
+    for c, lo, hi in (("vix", 5, 80), ("dollar12", -0.3, 0.3), ("oil12", -1.5, 1.5)):
+        X[c] = col(c).clip(lo, hi).fillna(col(c).median() if col(c).notna().any() else 0)
+        X[c + "_na"] = col(c).isna().astype(float)
+    X["vix"] = np.log(X["vix"].clip(lower=1))
+    X["us_rate_ch6"] = col("us_rate_ch6").clip(-5, 5).fillna(0)
+    X["ctot12"] = col("ctot12").clip(-0.5, 0.5).fillna(0)
+    X["ctot12_na"] = col("ctot12").isna().astype(float)
     return X
 
 
@@ -68,12 +78,27 @@ EXTENDED = {
     "M7 + pressure over the spell, linear (E1)": MACRO + ["emp_last", "E1"],
     "M7 + pressure over the spell, convex (E2)": MACRO + ["emp_last", "E2"],
 }
+# additions from the literature, screened after the extensions (see README)
+CONTEXT = ["cont_region3", "us_rate_ch6", "ctot12", "ctot12_na"]
+LITERATURE = {
+    "M7 + regime type": MACRO + REG,
+    "+ peg breaks in the same region (contagion)": MACRO + REG + ["cont_region3"],
+    "+ peg breaks anywhere": MACRO + REG + ["cont_global3"],
+    "+ peg breaks with the same anchor": MACRO + REG + ["cont_anchor3"],
+    "+ own breaks in the last 5 years": MACRO + REG + ["past_breaks_60"],
+    "+ US 3-month rate, 6-month change": MACRO + REG + ["us_rate_ch6"],
+    "+ VIX": MACRO + REG + ["vix", "vix_na"],
+    "+ broad dollar, 12-month change": MACRO + REG + ["dollar12", "dollar12_na"],
+    "+ oil, 12-month change": MACRO + REG + ["oil12", "oil12_na"],
+    "+ commodity terms of trade, 12-month change": MACRO + REG + ["ctot12", "ctot12_na"],
+    "M8 = M7 + regime type + regional contagion, US rate, terms of trade": MACRO + REG + CONTEXT,
+}
 # convex (fatigue) or shape terms against the model without them
 PAIRS = [("M6 cycle shape + regime type", "M1 + regime type"),
          ("M7 + FX fatigue m=2", "M7 macro (real overvaluation, spread, reserve drawdown)"),
          ("M7 + reserve fatigue (R2)", "M7 + reserve cycles, linear (R1)"),
          ("M7 + pressure over the spell, convex (E2)", "M7 + pressure over the spell, linear (E1)")]
-FINAL = "M7 + regime type"           # model used for the watchlist, with FINAL_C
+FINAL = "M8 = M7 + regime type + regional contagion, US rate, terms of trade"   # watchlist model, with FINAL_C
 FINAL_C = 0.03
 
 
@@ -126,6 +151,21 @@ def walk_forward(f, y, models, c_reg=1e4, first=C.FIRST_TEST_YEAR, last=C.LAST_T
             else:
                 preds[name][te] = fit(X[tr], y[tr], cols, c_reg)[0](X[te])
     return preds, chosen
+
+
+def gbm_walk_forward(f, y, cols, horizon=1, first=C.FIRST_TEST_YEAR, last=C.LAST_TEST_YEAR):
+    """Shallow gradient-boosted trees in the same walk-forward scheme."""
+    X = design(f)
+    years = f["month"].dt.year.values
+    pr = np.full(len(f), np.nan)
+    for Y in range(first, last + 1):
+        tr, te = train_mask(f, Y, horizon), years == Y
+        if te.sum() == 0 or y[tr].sum() < 10:
+            continue
+        clf = HistGradientBoostingClassifier(max_depth=3, learning_rate=0.05, max_iter=150, min_samples_leaf=200,
+                                             l2_regularization=1.0, random_state=0)
+        pr[te] = clf.fit(X.loc[tr, cols], y[tr]).predict_proba(X.loc[te, cols])[:, 1]
+    return pr
 
 
 def cluster_boot(diff, clusters, n=C.N_BOOT, seed=0):

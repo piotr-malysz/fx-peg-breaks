@@ -73,3 +73,10 @@ Pooled logit on spell months, with features known at the end of t-1.
   override.
 - **Scoring rules:** months whose last daily rate is older than 31 days are not scored, and reserves and rates
   carry their last value for up to 3 months.
+- **Training windows:** labels whose outcome window reaches into the test year are dropped from the training data.
+- **A screen of ten literature-based additions** to M7 with regime type. Three were kept as M8:
+  - regional contagion;
+  - the 6-month change of the US 3-month rate;
+  - the 12-month change of the commodity terms of trade.
+
+  They were chosen on the same test period, so M8's out-of-sample figures are optimistic.

@@ -165,6 +165,30 @@ def cpi():
     return _cached("imf_cpi.pkl", lambda: _imf_wide(C.IMF_CPI_URL, "imf_cpi.csv"))
 
 
+def ctot():
+    """Commodity terms of trade index by ISO3 (IMF CTOT, Gruss and Kebhaj)."""
+    return _cached("imf_ctot.pkl", lambda: _imf_wide(C.IMF_CTOT_URL, "imf_ctot.csv"))
+
+
+def _fred_monthly(sid):
+    raw = _fetch(C.FRED_URL.format(sid))
+    _log(f"fred_{sid}.csv", C.FRED_URL.format(sid), raw)
+    s = pd.read_csv(io.BytesIO(raw))
+    s.columns = ["date", "v"]
+    s["v"] = pd.to_numeric(s["v"], errors="coerce")
+    s = s.dropna()
+    x = pd.Series(s["v"].values, index=pd.to_datetime(s["date"]))
+    return x.groupby(x.index.to_period("M")).mean()
+
+
+GLOBAL_FRED = ("TB3MS", "VIXCLS", "VXOCLS", "TWEXBMTH", "DTWEXBGS", "WTISPLC")
+
+
+def global_series():
+    """Monthly averages from FRED: US 3-month bill rate, VIX (VXO before 1990), broad dollar (two vintages), WTI."""
+    return _cached("fred_global.pkl", lambda: pd.DataFrame({s: _fred_monthly(s) for s in GLOBAL_FRED}))
+
+
 def _fred_oecd():
     out = {}
     for iso3, c2 in C.OECD_3M.items():
@@ -202,7 +226,7 @@ def rates():
 def load_all():
     fine, anchor, meta = irr()
     return {"fine": fine, "anchor": anchor, "meta": meta, "fx_daily": bis_daily(), "fx_monthly": bis_monthly(),
-            "reserves": reserves(), "cpi": cpi(), "rates": rates()}
+            "reserves": reserves(), "cpi": cpi(), "rates": rates(), "ctot": ctot(), "global": global_series()}
 
 
 def anchor_code(a):

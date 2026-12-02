@@ -152,3 +152,28 @@ def test_calibration_of_true_probabilities():
     y = (rng.random(len(p)) < p).astype(int)
     a, b = models.calibration(y, p)
     assert abs(a) < 0.15 and abs(b - 1) < 0.07
+
+
+def test_context_features_use_only_past_breaks_elsewhere():
+    months = pd.period_range("2000-01", "2000-12", freq="M")
+    p_rt = pd.DataFrame({"country": ["A"] * 12 + ["B"] * 12 + ["C"] * 12,
+                         "iso2": ["TH"] * 12 + ["MY"] * 12 + ["FR"] * 12,
+                         "iso3": ["THA"] * 12 + ["MYS"] * 12 + ["FRA"] * 12,
+                         "month": list(months) * 3, "event": False})
+    p_rt.loc[(p_rt.country == "B") & (p_rt.month == pd.Period("2000-05", "M")), "event"] = True   # Asia
+    p_rt.loc[(p_rt.country == "C") & (p_rt.month == pd.Period("2000-05", "M")), "event"] = True   # Europe
+    p_rt.loc[(p_rt.country == "A") & (p_rt.month == pd.Period("2000-04", "M")), "event"] = True   # own break
+    p_rt["anchor"] = "USD"
+    f = pd.DataFrame({"country": "A", "month": months, "anchor": "USD"})
+    g = pd.DataFrame({"TB3MS": np.arange(12.0), "VIXCLS": 20.0, "VXOCLS": np.nan, "TWEXBMTH": 100.0,
+                      "DTWEXBGS": 100.0, "WTISPLC": 50.0}, index=months)
+    ct = pd.DataFrame({"THA": np.exp(np.linspace(0, 0.11, 12))}, index=months)
+    out = features.add_context(f, p_rt, {"global": g, "ctot": ct}).set_index("month")
+    # B's May break counts for A in June, July and August only; C is on another continent; A's own break never counts
+    assert out.loc[pd.Period("2000-05", "M"), "cont_region3"] == 0
+    assert list(out.loc[pd.Period("2000-06", "M"):pd.Period("2000-08", "M"), "cont_region3"]) == [1, 1, 1]
+    assert out.loc[pd.Period("2000-09", "M"), "cont_region3"] == 0
+    assert out.loc[pd.Period("2000-08", "M"), "us_rate_ch6"] == pytest.approx(6.0)     # rate in July minus January
+    assert np.isnan(out.loc[pd.Period("2000-12", "M"), "ctot12"])                       # needs 14 months of history
+    assert list(out.loc[pd.Period("2000-06", "M"):pd.Period("2000-08", "M"), "cont_global3"]) == [2, 2, 2]
+    assert out.loc[pd.Period("2000-06", "M"), "past_breaks_60"] == 1

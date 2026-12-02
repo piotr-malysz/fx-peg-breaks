@@ -49,13 +49,14 @@ def build_panel(fine, anchor, meta, fx_monthly, extend_to=None):
 
 
 def mark_events(p, start=C.START, excess_thr=C.EXCESS_THR, raw_thr=None, min_prior=C.MIN_PRIOR,
-                cooldown=C.COOLDOWN, jumps_only=False):
+                cooldown=C.COOLDOWN, jumps_only=False, allow_assumed=False):
     """Event in month t of a managed spell: managed in t-1 and in >= min_prior of the 12 months before, no event in
     the previous `cooldown` months, and either
       - a depreciation against the anchor exceeding the median monthly depreciation of the previous 12 months by
         `excess_thr` (or, with raw_thr, a depreciation >= raw_thr, as in Kraay 2003), or
       - an IRR switch to managed float, float or freely falling with >= excess_thr depreciation over t to t+2.
-    Months with an assumed (not yet classified) regime are never events."""
+    Months with an assumed (not yet classified) regime are never events, unless allow_assumed (used only to count
+    recent breaks elsewhere for the contagion feature)."""
     p = p.copy()
     ev_all, typ_all = np.zeros(len(p), bool), np.array([""] * len(p), dtype=object)
     for c, g in p.groupby("country", sort=False):
@@ -66,7 +67,7 @@ def mark_events(p, start=C.START, excess_thr=C.EXCESS_THR, raw_thr=None, min_pri
         med = pd.Series(dep).shift(1).rolling(12, min_periods=6).median().values
         last = -10**9
         for t in range(12, len(g)):
-            if months[t] < pd.Period(start, "M") or assumed[t]:
+            if months[t] < pd.Period(start, "M") or (assumed[t] and not allow_assumed):
                 continue
             if not man[t - 1] or man[t - 12:t].sum() < min_prior or t - last <= cooldown:
                 continue

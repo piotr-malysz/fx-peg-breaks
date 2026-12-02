@@ -1,8 +1,8 @@
 # fx-peg-breaks
 
 **Do currency pegs wear out?** A test of fatigue (rainflow counting and Miner's rule) as a predictor of peg breaks,
-against the current state of the peg, reserves, real overvaluation and regime type. The test covers 220 breaks in 76
-countries from 1975 to 2025.
+against the current state of the peg, reserves, real overvaluation and regime type, followed by a screen of
+predictors from the early-warning literature. The test covers 220 breaks in 76 countries from 1975 to 2025.
 
 ![Fatigue variants against the current state](results/fig1_gains.png)
 
@@ -28,7 +28,12 @@ What does predict a break is the current state:
 - real overvaluation;
 - the type of regime: wide crawling bands break most often, hard pegs least.
 
-The breaks the best model puts in its top 10% of risk account for 32% of all breaks within three months.
+Three predictors from outside the country improve on the current state, with intervals clear of zero:
+- breaks of other pegs in the same region (contagion);
+- a falling US short rate, which marks episodes of global stress;
+- a fall in the country's commodity terms of trade.
+
+The model with these three (M8) puts 34% of all breaks within three months in its top 10% of risk.
 
 ## For a portfolio manager
 
@@ -38,17 +43,23 @@ The breaks the best model puts in its top 10% of risk account for 32% of all bre
   - Russia's band, Kazakhstan, Algeria, Azerbaijan and Nigeria broke.
   - The Gulf hard pegs held, despite reserve losses of 21-28%, and 70% for Bahrain
     ([oil_exporters.csv](results/oil_exporters.csv)).
+- **Look outside the country too.** A break in a neighbouring peg raises the hazard of the next one. So do episodes
+  when US short rates are falling, which in this sample means global stress (2001, 2008, 2020) rather than easy
+  money, and a fall in the prices of the country's commodity exports. Each is significant in sample (|z| of 2.2 to
+  3.9) and adds out of sample.
 - **The signal is weak and best used as a screen.** The base rate is 0.84% a month. In the top decile of predicted
-  risk, 7.8% of months see a break within three months, against 2.4% overall.
-- **Risk is visible early, but it barely rises before the break.** A country that breaks sits around the 78th
-  percentile of predicted risk 3 to 6 months before, the 73rd a year before and the 82nd in the month itself.
-  Fragile pegs look fragile for a long time; the timing is not predictable.
+  risk, 8.3% of months see a break within three months, against 2.4% overall.
+- **Risk is visible early, but it barely rises before the break.** A country that breaks sits around the 76th-77th
+  percentile of predicted risk 3 to 12 months before and the 82nd in the month itself. Fragile pegs look fragile
+  for a long time; the timing is not predictable.
 - **Read the levels with care.** Breaks became rarer: within three months, 5.9% of months in the 1970s against 1.8%
-  in the 2020s. The model, trained on the past, overstates risk (calibration intercept −0.74, slope 0.83). The
+  in the 2020s. The model, trained on the past, overstates risk (calibration intercept −0.65, slope 0.85). The
   watchlist therefore also shows probabilities recalibrated on 1990-2025.
 - **Current watchlist** ([watchlist.csv](results/watchlist.csv)): daily data to 24 November 2026, IRR regimes as of
   December 2025.
-  - Algeria is the clear outlier: 9.2% within three months (6.6% recalibrated), 3.1 times the average.
+  - Algeria is the clear outlier: 6.6% within three months (5.2% recalibrated), 2.3 times the average. A
+    regional break counts for it and for Mauritius: Botswana's 28% move in September 2026 in the BIS monthly data,
+    which could not be confirmed elsewhere.
   - The hard pegs (HKD, DKK, the Gulf) are at the bottom.
   - IRR classifies several floating currencies (GBP, CAD, SEK, PLN) as de facto moving bands (code 11), so they are
     scored too.
@@ -65,10 +76,19 @@ The breaks the best model puts in its top 10% of risk account for 32% of all bre
   "absorbed shocks" a fatigue model would accumulate.
 - **Speculative-attack models.** Krugman (1979) makes the break a barrier crossing by reserves. Exchange market
   pressure follows Eichengreen, Rose and Wyplosz (1995).
+- **Contagion.** Eichengreen, Rose and Wyplosz (1996) find that a crisis elsewhere raises the probability of an
+  attack, and Glick and Rose (1999) that crises spread along trade lines, which are mostly regional.
+- **Global and commodity shocks.** Global risk and the dollar matter for capital flows, but the evidence for
+  currency crises is mixed. Mitchener and Pina (2016) show that falling export prices raise the probability of
+  leaving a peg. Gruss and Kebhaj (2019) build country-specific commodity terms of trade.
+- **Methods.** Bussière and Fratzscher (2006) correct the post-crisis bias with a multinomial logit. Beutel, List and
+  von Schweinitz (2018) find that a logit beats machine learning out of sample for banking crises; others find the
+  opposite.
 - **Rainflow outside engineering.** Rainflow counting (ASTM E1049) and Miner's rule have been suggested for finance,
   but no published test against peg breaks was found.
 
-This repository is that test, with a power analysis that says how large an effect the data could have found.
+This repository is that test, with a power analysis that says how large an effect the data could have found, and a
+screen of ten literature-based additions to the baseline.
 
 ## Data
 
@@ -81,6 +101,8 @@ each download.
 | BIS WS_XRU | daily USD rates for 82 currencies; end-of-month rates for 191 |
 | IMF International Liquidity | reserves excluding gold, USD, monthly |
 | IMF CPI; IMF MFS_IR and OECD 3-month rates (FRED) | real exchange rate; spread to the anchor rate |
+| IMF Commodity Terms of Trade (Gruss and Kebhaj) | country commodity terms of trade, monthly |
+| FRED | US 3-month bill rate, VIX (VXO before 1990), broad dollar index, WTI |
 
 ## Method
 
@@ -108,6 +130,7 @@ each download.
   | M4 | M1 + count of recent large moves |
   | M5 | M1 + sequence-dependent damage |
   | M7 | M1 + real overvaluation, rate spread, reserve drawdown from the spell peak, regime type (added later) |
+  | M8 | M7 + regional peg breaks in the last 3 months, 6-month change of the US 3-month rate, 12-month change of the commodity terms of trade (added last; the watchlist model) |
 
 - **Evaluation.**
   - Each year from 1990 to 2025 is predicted by a model fitted on all earlier months whose three-month outcome window
@@ -166,9 +189,43 @@ setting.
 The sequence test has no power at all. Sequence-dependent damage is about 99% rank-correlated with plain D2, so the
 data cannot tell the two apart even when the sequence variant generates the breaks.
 
+**Additions from the literature** ([literature.csv](results/literature.csv),
+[literature_by_decade.csv](results/literature_by_decade.csv)). Ten candidates were each added to M7 with regime type,
+as a penalised logit (C = 0.03). The table shows the gain over that baseline.
+
+| addition | 1 month | 3 months |
+|---|---|---|
+| peg breaks in the same region, last 3 months | +8.2 [1.3, 15.8] | +11.3 [−1.1, 24.9] |
+| peg breaks anywhere | +3.4 [0.8, 6.5] | +2.5 [−3.0, 8.3] |
+| peg breaks with the same anchor | +4.7 [−0.3, 10.0] | +8.3 [−3.6, 22.1] |
+| own breaks in the last 5 years | +1.7 [−2.4, 6.4] | +4.5 [−8.3, 19.1] |
+| US 3-month rate, 6-month change | +3.2 [1.8, 4.7] | +14.5 [8.2, 20.7] |
+| VIX | +2.9 [−2.8, 8.4] | −2.3 [−22.5, 17.0] |
+| broad dollar, 12-month change | −1.8 [−5.8, 2.1] | −11.3 [−22.3, −1.2] |
+| oil, 12-month change | −0.6 [−3.0, 1.9] | −3.5 [−8.2, 0.8] |
+| commodity terms of trade, 12-month change | +2.1 [0.0, 4.9] | +6.6 [−0.6, 15.3] |
+| **M8: regional breaks + US rate + terms of trade** | **+12.4 [5.0, 20.6]** | **+29.0 [13.9, 46.2]** |
+| gradient boosting on the M8 features | +13.5 [−9.7, 35.8] | +27.6 [−29.3, 91.0] |
+
+- **Signs, in sample at 3 months:**
+  - regional breaks z = +3.6;
+  - US rate change z = −3.9 (falling US rates, more breaks);
+  - terms of trade z = −2.2 (falling export prices, more breaks).
+- **When the gain is earned.** M8's gain at 3 months by test decade is +1.8 in the 1990s, +19.1 in the 2000s, +8.1
+  in the 2010s and 0.0 in the 2020s. It survives dropping the country that contributes most (+25.7).
+- **Read it as a promising screen, not a confirmed model.**
+  - The three were picked from these ten on the same test period, so the M8 figures are optimistic.
+  - Most of the gain comes from 2008.
+  - The 2020s add nothing so far.
+- **Not worth the complexity.** Gradient boosting matches the logit on average, with far wider intervals.
+- **Not tested, for lack of free monthly data:**
+  - elections (Blomberg, Frieden and Stein 2005 find pegs more likely to be kept before an election);
+  - forward or NDF devaluation premia;
+  - short-term external debt.
+
 **Screening value** ([fig3_lift.png](results/fig3_lift.png), [lift.csv](results/lift.csv)). The out-of-sample
-predicted risk of the final model (M7 + regime type, L2 penalty), at a 3-month horizon, by decile. The top decile
-holds 32% of the breaks. A rolling 15- or 20-year training window and a time trend were also tried; neither improved
+predicted risk of the final model (M8, L2 penalty), at a 3-month horizon, by decile. The top decile holds 34% of the
+breaks. A rolling 15- or 20-year training window and a time trend were also tried; neither improved
 the out-of-sample log loss ([training_window.csv](results/training_window.csv)).
 
 ![Lift](results/fig3_lift.png)
@@ -190,9 +247,12 @@ the out-of-sample log loss ([training_window.csv](results/training_window.csv)).
   month. This affects the at-risk sample of all models equally.
 - **Missing countries.** Daily BIS rates are missing for several breaks: Azerbaijan, Nigeria, Egypt, Argentina in
   2002. Of 694 breaks since 1975, 220 can be scored.
-- **Two choices were made after seeing out-of-sample results.** The final model's penalty was picked among four
-  values, and the regime dummies were added in the second round. Their out-of-sample figures are therefore mildly
-  optimistic.
+- **Choices made after seeing out-of-sample results.** These figures are optimistic:
+  - The final model's penalty was picked among four values.
+  - The regime dummies were added in the second round.
+  - The three M8 additions were picked among ten candidates.
+- **Unconfirmed recent moves.** Contagion counts breaks in months the IRR has not classified yet, using the same
+  rule. These moves come from BIS monthly data that may be revised, such as Botswana's in September 2026.
 - **Wide intervals.** Breaks cluster in a few countries. In the test period, Hungary and South Korea each have more than 30
   months with a break within three months, and India and Pakistan 21 each.
 
@@ -214,6 +274,7 @@ pytest -q                      # synthetic tests, no downloads
 | `prereg.csv`, `insample.csv`, `sensitivity.csv` | pre-registered test |
 | `extended.csv`, `extended_pairs.csv` | stronger baseline and other stress variables |
 | `power.csv` | synthetic power study |
+| `literature.csv`, `literature_by_decade.csv` | screen of ten literature-based additions, boosting, M8 by decade |
 | `lift.csv`, `training_window.csv` | final model: screening value, calibration, lead time, training window |
 | `watchlist.csv`, `watchlist_model_coefficients.csv` | current scores and the model behind them |
 | `oil_exporters.csv` | breaks and reserve losses after the 2014 oil crash |
@@ -222,10 +283,20 @@ pytest -q                      # synthetic tests, no downloads
 ## References
 
 - ASTM E1049-85 (2017), Standard Practices for Cycle Counting in Fatigue Analysis.
+- Beutel J., List S., von Schweinitz G. (2018), An evaluation of early warning models for systemic banking crises:
+  does machine learning improve predictions?, Deutsche Bundesbank Discussion Paper 48/2018.
+- Blomberg S. B., Frieden J., Stein E. (2005), Sustaining fixed rates: the political economy of currency pegs in
+  Latin America, Journal of Applied Economics 8(2), 203-225.
+- Bussière M., Fratzscher M. (2006), Towards a new early warning system of financial crises, Journal of
+  International Money and Finance 25(6).
+- Eichengreen B., Rose A., Wyplosz C. (1996), Contagious currency crises, NBER Working Paper 5681.
 - Eichengreen B., Rose A., Wyplosz C. (1995), Exchange market mayhem: the antecedents and aftermath of speculative
   attacks, Economic Policy 10(21).
 - Frankel J., Rose A. (1996), Currency crashes in emerging markets: an empirical treatment, Journal of International
   Economics 41(3-4).
+- Glick R., Rose A. (1999), Contagion and trade: why are currency crises regional?, Journal of International Money
+  and Finance 18(4), 603-617.
+- Gruss B., Kebhaj S. (2019), Commodity terms of trade: a new database, IMF Working Paper.
 - Ilzetzki E., Reinhart C., Rogoff K. (2019), Exchange arrangements entering the twenty-first century: which anchor
   will hold?, Quarterly Journal of Economics 134(2).
 - Kaminsky G., Lizondo S., Reinhart C. (1998), Leading indicators of currency crises, IMF Staff Papers 45(1).
@@ -233,6 +304,7 @@ pytest -q                      # synthetic tests, no downloads
 - Kraay A. (2003), Do high interest rates defend currencies during speculative attacks?, Journal of International
   Economics 59(2).
 - Krugman P. (1979), A model of balance-of-payments crises, Journal of Money, Credit and Banking 11(3), 311-325.
+- Mitchener K., Pina G. (2016), Pegxit pressure: evidence from the classical gold standard, NBER Working Paper 22844.
 - Miner M. (1945), Cumulative damage in fatigue, Journal of Applied Mechanics 12.
 - Tudela M. (2004), Explaining currency crises: a duration model approach, Journal of International Money and
   Finance 23(5), 799-816.

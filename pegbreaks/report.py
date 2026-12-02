@@ -9,6 +9,8 @@ import pandas as pd
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from sklearn.metrics import average_precision_score
+
 from . import config as C
 from . import data, features, models, panel, power
 
@@ -121,6 +123,8 @@ def run(quick=False):
     p = panel.mark_events(panel.build_panel(d["fine"], d["anchor"], d["meta"], d["fx_monthly"],
                                             extend_to=(last_day.to_period("M") + 1)))
     f_all = features.build(d, p).sort_values(["country", "month"]).reset_index(drop=True)
+    p_rt = panel.mark_events(p, allow_assumed=True)          # also counts breaks in months not yet classified
+    f_all = features.add_context(f_all, p_rt, d)
     f = f_all[~f_all["regime_assumed"]].reset_index(drop=True)
     now = f_all[f_all["regime_assumed"] & (f_all["month"] == f_all["month"].max())].reset_index(drop=True)
     y1, y3 = f["event"].astype(int).values, features.horizon_labels(f, 3)
@@ -198,8 +202,6 @@ def run(quick=False):
                 s_, lo, hi = models.cluster_boot(diff, f["country"].values[ok_])
                 pairs.append({"penalty_C": c_reg, "horizon": lab, "model": a, "against": b, "gain": s_,
                               "ci_low": lo, "ci_high": hi})
-            if c_reg == models.FINAL_C and lab == "3 months":
-                oos = preds[models.FINAL]
     ext = pd.concat(ext)
     print(fmt(ext[["penalty_C", "horizon", "model", "gain_vs_ref", "ci_low", "ci_high", "brier", "pr_auc"]]), "\n")
     ext.to_csv(C.RESULTS / "extended.csv", index=False)
@@ -207,6 +209,44 @@ def run(quick=False):
     print("Convex or shape terms against their linear counterpart:")
     print(fmt(pairs), "\n")
     pairs.to_csv(C.RESULTS / "extended_pairs.csv", index=False)
+
+    print("== Additions from the literature (penalised logit, C = %s) ==" % models.FINAL_C)
+    lit, dec_rows = [], []
+    ref = "M7 + regime type"
+    for y, lab, h in ((y1, "1 month", 1), (y3, "3 months", 3)):
+        r, preds, _ = models.evaluate(f, y, models.LITERATURE, ref=ref, c_reg=models.FINAL_C, label=lab, horizon=h)
+        lit.append(r)
+        ok_ = ~np.isnan(preds[ref])
+        decade = (f["month"].dt.year // 10 * 10).values[ok_]
+        for name in list(models.LITERATURE)[1:]:
+            diff = models.loglik(y[ok_], preds[name][ok_]) - models.loglik(y[ok_], preds[ref][ok_])
+            by_c = pd.Series(diff).groupby(f["country"].values[ok_]).sum()
+            row = {"horizon": lab, "model": name, **{f"{k}s": v for k, v in pd.Series(diff).groupby(decade).sum().items()},
+                   "without_best_country": diff.sum() - by_c.max(), "best_country": by_c.idxmax()}
+            dec_rows.append(row)
+        if lab == "3 months":
+            oos = preds[models.FINAL]
+        for name, cols in (("gradient boosting, M7 features", models.LITERATURE[ref]),
+                           ("gradient boosting, M8 features", models.LITERATURE[models.FINAL])):
+            pr = models.gbm_walk_forward(f, y, cols, h)
+            diff = models.loglik(y[ok_], pr[ok_]) - models.loglik(y[ok_], preds[ref][ok_])
+            s_, lo_, hi_ = models.cluster_boot(diff, f["country"].values[ok_])
+            lit.append(pd.DataFrame([{"horizon": lab, "model": name, "gain_vs_ref": s_, "ci_low": lo_, "ci_high": hi_,
+                                      "brier": float(np.mean((pr[ok_] - y[ok_]) ** 2)),
+                                      "pr_auc": average_precision_score(y[ok_], pr[ok_])}]))
+    lit = pd.concat(lit)
+    print(fmt(lit[["horizon", "model", "gain_vs_ref", "ci_low", "ci_high", "brier", "pr_auc"]]))
+    dec = pd.DataFrame(dec_rows)
+    print("Gain by test decade and without the country that contributes most:")
+    print(fmt(dec), "\n")
+    lit.to_csv(C.RESULTS / "literature.csv", index=False)
+    dec.to_csv(C.RESULTS / "literature_by_decade.csv", index=False)
+    in_rows = []
+    for extra in (["cont_region3"], ["us_rate_ch6"], ["ctot12"]):
+        row, _ = models.insample(f, y3, models.LITERATURE[ref], extra)
+        in_rows.append(row)
+    print("In sample, 3 months, clustered by country:", [{k: round(v, 2) if not isinstance(v, str) else v
+                                                         for k, v in x.items()} for x in in_rows], "\n")
 
     ok = ~np.isnan(oos)
     yy, pp = y3[ok], oos[ok]
@@ -227,7 +267,7 @@ def run(quick=False):
     pd.DataFrame([lift]).to_csv(C.RESULTS / "lift.csv", index=False)
     print("Break rate within 3 months by decade:",
           pd.Series(y3).groupby((f["month"].dt.year // 10 * 10).values).mean().round(4).to_dict())
-    fin = {models.FINAL: models.EXTENDED[models.FINAL]}
+    fin = {models.FINAL: models.LITERATURE[models.FINAL]}
     drift = []
     for name, kw in (("expanding window", {}), ("last 20 years", {"window": 20}), ("last 15 years", {"window": 15}),
                      ("expanding + time trend", {"trend": True})):
@@ -271,7 +311,7 @@ def run(quick=False):
     print(f"== Watchlist: {models.FINAL}, fitted on all classified months, 3-month horizon ==")
     X, Xn = models.design(f), models.design(now)
     keep = (f["month"] <= f["month"].max() - 2).values      # outcome window inside the classified period
-    pred, coef = models.fit(X[keep], y3[keep], models.EXTENDED[models.FINAL], models.FINAL_C)
+    pred, coef = models.fit(X[keep], y3[keep], models.LITERATURE[models.FINAL], models.FINAL_C)
     wl = now[["country", "anchor", "regime_prev", "spell_months", "last_day"]].copy()
     wl["type"] = np.where(wl["regime_prev"] <= 8, "peg or crawl", "band (IRR 9-11)")
     wl["p_break_3m"] = pred(Xn)
@@ -280,10 +320,10 @@ def run(quick=False):
     # the intercept and slope measured on 1990-2025
     lo = np.log(wl["p_break_3m"] / (1 - wl["p_break_3m"]))
     wl["p_break_3m_recalibrated"] = 1 / (1 + np.exp(-(lift["calibration_intercept"] + lift["calibration_slope"] * lo)))
-    for c in ("dep1", "vol22", "rer_dev", "res6", "spread"):
+    for c in ("dep1", "vol22", "rer_dev", "res6", "spread", "cont_region3", "us_rate_ch6", "ctot12"):
         wl[c] = now[c].values
     wl = wl.sort_values("p_break_3m", ascending=False)
-    pd.Series(coef, index=models.EXTENDED[models.FINAL], name="log-odds per unit").to_csv(
+    pd.Series(coef, index=models.LITERATURE[models.FINAL], name="log-odds per unit").to_csv(
         C.RESULTS / "watchlist_model_coefficients.csv")
     wl.to_csv(C.RESULTS / "watchlist.csv", index=False)
     print(f"{len(wl)} managed currencies scored with data to {wl['last_day'].max()}; IRR regime as of 2025-12.")
