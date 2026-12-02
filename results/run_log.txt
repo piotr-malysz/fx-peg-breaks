@@ -1,0 +1,211 @@
+Data to 2026-11-24. Events since 1975-01: 694 in 130 countries; with daily exchange rates: 220.
+Hazard panel: 21968 at-risk months, 220 events, 76 countries. Test period 1990-2025: base rate 0.0084 a month.
+
+== Pre-registered walk-forward test ==
+horizon                                  model  events  months  logloss  gain_vs_ref  ci_low  ci_high  brier  pr_auc
+1 month                            M0 duration     149   17752   0.0470       -19.15  -37.69     0.41 0.0083  0.0185
+1 month                       M1 current state     149   17752   0.0460       0.0000  0.0000   0.0000 0.0083  0.0273
+1 month                 M2 linear memory (m=1)     149   17752   0.0459         1.95   -2.76     6.45 0.0083  0.0286
+1 month      M3 fatigue (m chosen in training)     149   17752   0.0460        -1.23   -3.46     0.91 0.0083  0.0276
+1 month                         M3 fatigue m=2     149   17752   0.0460        -0.37   -2.76     1.88 0.0083  0.0280
+1 month                         M3 fatigue m=3     149   17752   0.0460        -0.99   -2.03   0.0310 0.0083  0.0273
+1 month M4 short memory (moves >1% in 63 days)     149   17752   0.0463        -6.32  -17.12     4.15 0.0084  0.0263
+1 month                 M5 sequence (beta=0.5)     149   17752   0.0460        -0.19   -4.07     3.54 0.0083  0.0288
+1 month                   M5 sequence (beta=2)     149   17752   0.0460        -0.87   -2.79     0.92 0.0083  0.0270
+m chosen in the training windows: {4: 20, 2: 16} 
+
+ horizon                                  model  events  months  logloss  gain_vs_ref  ci_low  ci_high  brier  pr_auc
+3 months                            M0 duration     433   17752     0.11       -45.65  -94.14     4.05 0.0236  0.0515
+3 months                       M1 current state     433   17752     0.11       0.0000  0.0000   0.0000 0.0235  0.0684
+3 months                 M2 linear memory (m=1)     433   17752     0.11         3.07   -5.31    11.55 0.0235  0.0697
+3 months      M3 fatigue (m chosen in training)     433   17752     0.11        -1.85   -5.86     1.84 0.0235  0.0679
+3 months                         M3 fatigue m=2     433   17752     0.11        -1.79   -3.00    -0.56 0.0235  0.0681
+3 months                         M3 fatigue m=3     433   17752     0.11        -1.23   -4.69     1.94 0.0235  0.0679
+3 months M4 short memory (moves >1% in 63 days)     433   17752     0.11       -15.96  -40.41     6.52 0.0237  0.0647
+3 months                 M5 sequence (beta=0.5)     433   17752     0.11        -1.36   -6.10     3.27 0.0235  0.0688
+3 months                   M5 sequence (beta=2)     433   17752     0.11        -2.54   -5.83     0.63 0.0235  0.0677
+m chosen in the training windows: {4: 28, 2: 6, 3: 2} 
+
+== In sample, logit with errors clustered by country ==
+added    lr  z_D1  z_D2  z_D3  z_big63  z_S0.5
+   D1  7.06 -2.15   NaN   NaN      NaN     NaN
+   D2  0.21   NaN -0.39   NaN      NaN     NaN
+   D3  0.10   NaN   NaN  0.29      NaN     NaN
+big63  6.68   NaN   NaN   NaN     1.85     NaN
+ S0.5  1.24   NaN   NaN   NaN      NaN   -0.90
+D1+D2 18.55 -3.80  3.54   NaN      NaN     NaN
+current-state terms (z): {'dur': -0.65, 'dur2': -0.51, 'dep1': 1.45, 'dev250': 0.89, 'lvol': 2.9, 'res6': -4.69, 'res_na': 2.06} 
+
+== Sensitivity of the pre-registered test ==
+                                run  horizon                  model  events  gain_vs_ref  ci_low  ci_high
+                         gate 0.25%  1 month       M1 current state     149       0.0000  0.0000   0.0000
+                         gate 0.25%  1 month M2 linear memory (m=1)     149         3.12   -3.27     9.30
+                         gate 0.25%  1 month         M3 fatigue m=2     149        -0.44   -2.99     1.94
+                         gate 0.25%  1 month M5 sequence (beta=0.5)     149       0.0993   -4.61     4.76
+                         gate 0.25% 3 months       M1 current state     433       0.0000  0.0000   0.0000
+                         gate 0.25% 3 months M2 linear memory (m=1)     433         6.65   -7.07    20.30
+                         gate 0.25% 3 months         M3 fatigue m=2     433        -1.74   -3.10    -0.42
+                         gate 0.25% 3 months M5 sequence (beta=0.5)     433        -1.17   -8.14     5.67
+                            gate 1%  1 month       M1 current state     149       0.0000  0.0000   0.0000
+                            gate 1%  1 month M2 linear memory (m=1)     149         0.55   -2.77     3.68
+                            gate 1%  1 month         M3 fatigue m=2     149        -0.58   -2.11     0.87
+                            gate 1%  1 month M5 sequence (beta=0.5)     149        -0.77   -2.87     1.20
+                            gate 1% 3 months       M1 current state     433       0.0000  0.0000   0.0000
+                            gate 1% 3 months M2 linear memory (m=1)     433         1.01   -4.16     6.40
+                            gate 1% 3 months         M3 fatigue m=2     433        -2.48   -5.75     0.72
+                            gate 1% 3 months M5 sequence (beta=0.5)     433        -2.77   -4.68    -0.89
+            events: raw 10% (Kraay)  1 month       M1 current state      52       0.0000  0.0000   0.0000
+            events: raw 10% (Kraay)  1 month M2 linear memory (m=1)      52         0.94   -2.81     4.36
+            events: raw 10% (Kraay)  1 month         M3 fatigue m=2      52        -0.39   -2.50     1.64
+            events: raw 10% (Kraay)  1 month M5 sequence (beta=0.5)      52        -0.47   -2.50     1.46
+            events: raw 10% (Kraay) 3 months       M1 current state     153       0.0000  0.0000   0.0000
+            events: raw 10% (Kraay) 3 months M2 linear memory (m=1)     153         3.62   -8.84    15.06
+            events: raw 10% (Kraay) 3 months         M3 fatigue m=2     153        -1.72  -12.01     7.74
+            events: raw 10% (Kraay) 3 months M5 sequence (beta=0.5)     153        -0.79  -10.42     8.14
+                 events: jumps only  1 month       M1 current state     144       0.0000  0.0000   0.0000
+                 events: jumps only  1 month M2 linear memory (m=1)     144         1.97   -3.23     7.05
+                 events: jumps only  1 month         M3 fatigue m=2     144        -0.58   -3.71     2.44
+                 events: jumps only  1 month M5 sequence (beta=0.5)     144        -0.50   -5.25     4.14
+                 events: jumps only 3 months       M1 current state     418       0.0000  0.0000   0.0000
+                 events: jumps only 3 months M2 linear memory (m=1)     418         3.04   -7.77    13.80
+                 events: jumps only 3 months         M3 fatigue m=2     418        -2.45   -6.04     1.11
+                 events: jumps only 3 months M5 sequence (beta=0.5)     418        -2.31  -11.10     6.37
+                    without Hungary  1 month       M1 current state     138       0.0000  0.0000   0.0000
+                    without Hungary  1 month M2 linear memory (m=1)     138         1.41   -5.09     7.85
+                    without Hungary  1 month         M3 fatigue m=2     138        -0.81   -4.11     2.39
+                    without Hungary  1 month M5 sequence (beta=0.5)     138        -1.16   -6.58     3.83
+                    without Hungary 3 months       M1 current state     400       0.0000  0.0000   0.0000
+                    without Hungary 3 months M2 linear memory (m=1)     400         1.67  -15.99    18.46
+                    without Hungary 3 months         M3 fatigue m=2     400        -3.00  -10.02     3.66
+                    without Hungary 3 months M5 sequence (beta=0.5)     400        -3.76  -16.49     7.81
+pegs only (IRR codes 2-8, no bands)  1 month       M1 current state      83       0.0000  0.0000   0.0000
+pegs only (IRR codes 2-8, no bands)  1 month M2 linear memory (m=1)      83         3.27   -2.90     9.13
+pegs only (IRR codes 2-8, no bands)  1 month         M3 fatigue m=2      83        -0.46   -3.46     2.73
+pegs only (IRR codes 2-8, no bands)  1 month M5 sequence (beta=0.5)      83         0.77   -3.18     4.89
+pegs only (IRR codes 2-8, no bands) 3 months       M1 current state     244       0.0000  0.0000   0.0000
+pegs only (IRR codes 2-8, no bands) 3 months M2 linear memory (m=1)     244         1.95  -15.49    18.89
+pegs only (IRR codes 2-8, no bands) 3 months         M3 fatigue m=2     244        -2.78  -11.65     6.19
+pegs only (IRR codes 2-8, no bands) 3 months M5 sequence (beta=0.5)     244        -1.71  -11.93     8.52 
+
+== Extensions: other stress variables and a stronger baseline ==
+ penalty_C  horizon                                                   model  gain_vs_ref  ci_low  ci_high  brier  pr_auc
+  10000.00  1 month                                        M1 current state       0.0000  0.0000   0.0000 0.0083  0.0273
+  10000.00  1 month                                M6 cycle shape (D1 + D2)         7.38    1.25    13.22 0.0083  0.0289
+  10000.00  1 month                            M6 cycle shape + regime type        13.28   -9.79    33.87 0.0083  0.0313
+  10000.00  1 month                                        M1 + regime type        10.42   -9.43    27.60 0.0083  0.0294
+  10000.00  1 month M7 macro (real overvaluation, spread, reserve drawdown)         1.91  -19.13    21.05 0.0084  0.0252
+  10000.00  1 month                                        M7 + regime type         2.75  -27.41    29.46 0.0084  0.0263
+  10000.00  1 month                                     M7 + FX fatigue m=2         1.90  -19.32    21.76 0.0084  0.0251
+  10000.00  1 month                        M7 + reserve cycles, linear (R1)         0.76  -20.62    19.60 0.0084  0.0251
+  10000.00  1 month                               M7 + reserve fatigue (R2)         0.76  -20.21    19.58 0.0084  0.0248
+  10000.00  1 month                          M7 + market pressure now (EMP)         1.69  -19.75    21.44 0.0084  0.0251
+  10000.00  1 month               M7 + pressure over the spell, linear (E1)        -0.18  -22.49    19.91 0.0084  0.0252
+  10000.00  1 month               M7 + pressure over the spell, convex (E2)         0.36  -21.05    20.11 0.0084  0.0251
+  10000.00 3 months                                        M1 current state       0.0000  0.0000   0.0000 0.0235  0.0684
+  10000.00 3 months                                M6 cycle shape (D1 + D2)        18.48    3.48    33.35 0.0235  0.0703
+  10000.00 3 months                            M6 cycle shape + regime type        40.29  -20.10    93.75 0.0233  0.0762
+  10000.00 3 months                                        M1 + regime type        33.77  -21.24    81.44 0.0234  0.0733
+  10000.00 3 months M7 macro (real overvaluation, spread, reserve drawdown)        20.83  -35.31    75.44 0.0237  0.0739
+  10000.00 3 months                                        M7 + regime type        20.13  -63.83    90.39 0.0239  0.0744
+  10000.00 3 months                                     M7 + FX fatigue m=2        19.08  -36.77    73.90 0.0237  0.0735
+  10000.00 3 months                        M7 + reserve cycles, linear (R1)        13.95  -43.33    68.96 0.0238  0.0735
+  10000.00 3 months                               M7 + reserve fatigue (R2)        16.81  -39.51    71.32 0.0238  0.0737
+  10000.00 3 months                          M7 + market pressure now (EMP)        26.44  -29.59    81.89 0.0237  0.0755
+  10000.00 3 months               M7 + pressure over the spell, linear (E1)        21.04  -37.53    78.55 0.0238  0.0750
+  10000.00 3 months               M7 + pressure over the spell, convex (E2)        23.04  -33.09    79.56 0.0237  0.0752
+    0.0300  1 month                                        M1 current state       0.0000  0.0000   0.0000 0.0083  0.0274
+    0.0300  1 month                                M6 cycle shape (D1 + D2)         0.87   -1.20     3.01 0.0083  0.0279
+    0.0300  1 month                            M6 cycle shape + regime type        11.14   -4.98    25.58 0.0083  0.0310
+    0.0300  1 month                                        M1 + regime type        10.66   -4.14    23.93 0.0083  0.0302
+    0.0300  1 month M7 macro (real overvaluation, spread, reserve drawdown)         8.32   -7.08    22.68 0.0083  0.0262
+    0.0300  1 month                                        M7 + regime type        10.84  -12.87    32.58 0.0083  0.0275
+    0.0300  1 month                                     M7 + FX fatigue m=2         8.46   -7.59    23.49 0.0083  0.0266
+    0.0300  1 month                        M7 + reserve cycles, linear (R1)         8.12   -7.35    22.63 0.0083  0.0268
+    0.0300  1 month                               M7 + reserve fatigue (R2)         8.52   -6.70    22.82 0.0083  0.0265
+    0.0300  1 month                          M7 + market pressure now (EMP)         8.78   -7.34    23.52 0.0083  0.0262
+    0.0300  1 month               M7 + pressure over the spell, linear (E1)         8.13   -8.03    22.87 0.0083  0.0260
+    0.0300  1 month               M7 + pressure over the spell, convex (E2)         8.25   -7.86    22.84 0.0083  0.0262
+    0.0300 3 months                                        M1 current state       0.0000  0.0000   0.0000 0.0235  0.0696
+    0.0300 3 months                                M6 cycle shape (D1 + D2)         6.57   -3.20    15.91 0.0234  0.0714
+    0.0300 3 months                            M6 cycle shape + regime type        34.72  -18.15    82.16 0.0233  0.0775
+    0.0300 3 months                                        M1 + regime type        32.87  -15.94    75.18 0.0234  0.0736
+    0.0300 3 months M7 macro (real overvaluation, spread, reserve drawdown)        26.89  -24.46    76.82 0.0236  0.0747
+    0.0300 3 months                                        M7 + regime type        27.10  -50.94    94.17 0.0238  0.0735
+    0.0300 3 months                                     M7 + FX fatigue m=2        26.51  -24.85    77.46 0.0235  0.0761
+    0.0300 3 months                        M7 + reserve cycles, linear (R1)        22.82  -29.03    74.94 0.0236  0.0754
+    0.0300 3 months                               M7 + reserve fatigue (R2)        24.70  -27.40    76.85 0.0236  0.0755
+    0.0300 3 months                          M7 + market pressure now (EMP)        31.94  -18.70    82.61 0.0235  0.0765
+    0.0300 3 months               M7 + pressure over the spell, linear (E1)        29.22  -23.72    81.03 0.0236  0.0764
+    0.0300 3 months               M7 + pressure over the spell, convex (E2)        30.34  -21.58    81.11 0.0236  0.0766 
+
+Convex or shape terms against their linear counterpart:
+ penalty_C  horizon                                     model                                                 against    gain  ci_low  ci_high
+  10000.00  1 month              M6 cycle shape + regime type                                        M1 + regime type    2.86   -4.07     9.69
+  10000.00  1 month                       M7 + FX fatigue m=2 M7 macro (real overvaluation, spread, reserve drawdown) -0.0073   -2.49     2.57
+  10000.00  1 month                 M7 + reserve fatigue (R2)                        M7 + reserve cycles, linear (R1)  0.0038   -1.65     1.78
+  10000.00  1 month M7 + pressure over the spell, convex (E2)               M7 + pressure over the spell, linear (E1)    0.54   -0.60     1.76
+  10000.00 3 months              M6 cycle shape + regime type                                        M1 + regime type    6.52   -9.99    23.19
+  10000.00 3 months                       M7 + FX fatigue m=2 M7 macro (real overvaluation, spread, reserve drawdown)   -1.75   -3.29    -0.15
+  10000.00 3 months                 M7 + reserve fatigue (R2)                        M7 + reserve cycles, linear (R1)    2.86   -1.27     7.72
+  10000.00 3 months M7 + pressure over the spell, convex (E2)               M7 + pressure over the spell, linear (E1)    2.00   -1.35     5.39
+    0.0300  1 month              M6 cycle shape + regime type                                        M1 + regime type    0.47   -2.79     3.73
+    0.0300  1 month                       M7 + FX fatigue m=2 M7 macro (real overvaluation, spread, reserve drawdown)    0.14   -1.22     1.45
+    0.0300  1 month                 M7 + reserve fatigue (R2)                        M7 + reserve cycles, linear (R1)    0.40   -0.36     1.16
+    0.0300  1 month M7 + pressure over the spell, convex (E2)               M7 + pressure over the spell, linear (E1)    0.12   -0.66     0.86
+    0.0300 3 months              M6 cycle shape + regime type                                        M1 + regime type    1.85  -12.39    15.44
+    0.0300 3 months                       M7 + FX fatigue m=2 M7 macro (real overvaluation, spread, reserve drawdown)   -0.38   -7.86     6.67
+    0.0300 3 months                 M7 + reserve fatigue (R2)                        M7 + reserve cycles, linear (R1)    1.88   -1.86     5.66
+    0.0300 3 months M7 + pressure over the spell, convex (E2)               M7 + pressure over the spell, linear (E1)    1.12   -2.55     4.83 
+
+Final model, out of sample, 3 months: {'events_3m': 433, 'share_in_top_decile': np.float64(0.321), 'rate_top_decile': np.float64(0.078), 'rate_all': np.float64(0.024), 'calibration_intercept': -0.743, 'calibration_slope': 0.83, 'median_percentile_0m_before': 0.817, 'median_percentile_3m_before': 0.779, 'median_percentile_6m_before': 0.778, 'median_percentile_12m_before': 0.73} 
+
+Break rate within 3 months by decade: {1970: 0.0592, 1980: 0.0441, 1990: 0.034, 2000: 0.0235, 2010: 0.0197, 2020: 0.0178}
+              training  logloss  gain_vs_expanding  ci_low  ci_high  mean_prediction  realised_rate  calibration_intercept  calibration_slope
+      expanding window     0.11             0.0000  0.0000   0.0000           0.0298         0.0244                  -0.74               0.83
+         last 20 years     0.11             -19.55  -49.63     9.38           0.0279         0.0244                  -1.01               0.73
+         last 15 years     0.11               3.11  -31.05    40.04           0.0259         0.0244                  -0.79               0.77
+expanding + time trend     0.11              -5.07  -32.31    20.91           0.0234         0.0244                  -0.68               0.78 
+
+== Power: synthetic events on the real covariates ==
+truth   beta  M3-M1  M3-M1 significant  M3-M2 significant  M5-M3 significant
+   D2   0.25   0.59             0.0833             0.0000             0.0000
+   D2   0.50   8.16               0.50               0.17             0.0000
+ S0.5   0.50   3.02               0.25             0.0833             0.0000
+ none 0.0000  -0.56             0.0000             0.0000             0.0000 
+
+== Oil exporters, July 2014 - December 2016 ==
+             country  IRR regime 2014-06                      breaks  largest reserve fall  daily FX
+              Russia               10.00                2014-09 (7%)                 -0.29      True
+          Kazakhstan                7.00               2015-08 (24%)               -0.0607      True
+        Saudi Arabia                4.00                        none                 -0.28      True
+United Arab Emirates                2.00                        none               -0.0266      True
+                Oman                2.00                        none                 -0.12      True
+               Qatar                2.00                        none                 -0.26      True
+              Kuwait                4.00                        none                 -0.21      True
+             Bahrain                2.00                        none                 -0.70      True
+             Algeria                8.00                2015-08 (9%)                 -0.41      True
+ Trinidad and Tobago                4.00                        none                 -0.10      True
+          Azerbaijan                4.00               2015-02 (29%)                 -0.68     False
+             Nigeria                7.00 2014-11 (6%), 2015-03 (15%)                 -0.36     False
+              Angola                6.00                        none                 -0.29     False 
+
+== Watchlist: M7 + regime type, fitted on all classified months, 3-month horizon ==
+30 managed currencies scored with data to 2026-11-24; IRR regime as of 2025-12.
+       country anchor  regime_prev  spell_months   last_day            type  p_break_3m  vs_base_rate  p_break_3m_recalibrated    dep1  vol22  rer_dev    res6  spread
+       Algeria    EUR        11.00           135 2026-11-04 band (IRR 9-11)      0.0915          3.14                   0.0662  0.0061 0.0044   0.0284 -0.0392   -0.71
+  Korea, South    NaN        11.00            23 2026-11-24 band (IRR 9-11)      0.0330          1.13                   0.0281  0.0047 0.0048   0.0316  0.0298   -0.87
+       Iceland    EUR        11.00            80 2026-11-24 band (IRR 9-11)      0.0291          1.00                   0.0253  0.0045 0.0017     0.13  0.0086    5.71
+     Mauritius    USD         8.00           140 2026-11-24    peg or crawl      0.0283          0.97                   0.0247 -0.0158 0.0077  -0.0044    0.10   -0.71
+        Poland    EUR        11.00            80 2026-11-24 band (IRR 9-11)      0.0227          0.78                   0.0205  0.0130 0.0028   0.0435  0.0044    1.25
+         China    USD         3.00           394 2026-11-24    peg or crawl      0.0217          0.75                   0.0198  0.0050 0.0010  -0.0301     NaN   -2.61
+   Philippines    USD         8.00           313 2026-11-24    peg or crawl      0.0215          0.74                   0.0196 -0.0022 0.0033  -0.0746 -0.0345    0.68
+   New Zealand    AUD        11.00            83 2026-11-24 band (IRR 9-11)      0.0204          0.70                   0.0188 -0.0183 0.0044      NaN -0.0474   -1.55
+       Uruguay    USD        11.00            80 2026-11-20 band (IRR 9-11)      0.0204          0.70                   0.0188  0.0097 0.0015   0.0108 -0.0252    1.63
+      Malaysia    CNY        11.00           119 2026-11-24 band (IRR 9-11)      0.0185          0.63                   0.0173  0.0017 0.0023   0.0554  0.0238    1.24
+Czech Republic    EUR        11.00            80 2026-11-24 band (IRR 9-11)      0.0181          0.62                   0.0170  0.0029 0.0015   0.0086 -0.0160    1.27
+United Kingdom    EUR        11.00            83 2026-11-24 band (IRR 9-11)      0.0180          0.62                   0.0169  0.0033 0.0017   0.0527 -0.0092     NaN
+        Canada    USD        11.00            83 2026-11-24 band (IRR 9-11)      0.0176          0.60                   0.0167  0.0166 0.0028  -0.0572 -0.0044   -1.67
+        Sweden    EUR        11.00           215 2026-11-24 band (IRR 9-11)      0.0168          0.58                   0.0160  0.0263 0.0029  -0.0449 -0.0075   -0.61
+   Switzerland    EUR        11.00           216 2026-11-24 band (IRR 9-11)      0.0156          0.53                   0.0150  0.0030 0.0027  -0.0054  0.0110   -2.68 
+
+Done in 351s. Results in results/

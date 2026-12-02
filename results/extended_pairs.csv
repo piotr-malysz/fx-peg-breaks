@@ -1,0 +1,17 @@
+penalty_C,horizon,model,against,gain,ci_low,ci_high
+10000.0,1 month,M6 cycle shape + regime type,M1 + regime type,2.861364133590171,-4.073422252638328,9.686904366835927
+10000.0,1 month,M7 + FX fatigue m=2,"M7 macro (real overvaluation, spread, reserve drawdown)",-0.007346690129811054,-2.49152400121575,2.5654855023656933
+10000.0,1 month,M7 + reserve fatigue (R2),"M7 + reserve cycles, linear (R1)",0.003754634278994487,-1.6500477317857791,1.7761427498097149
+10000.0,1 month,"M7 + pressure over the spell, convex (E2)","M7 + pressure over the spell, linear (E1)",0.5432301704168352,-0.6014498977051691,1.7638475426531945
+10000.0,3 months,M6 cycle shape + regime type,M1 + regime type,6.517294792027183,-9.990904378312846,23.188852105224143
+10000.0,3 months,M7 + FX fatigue m=2,"M7 macro (real overvaluation, spread, reserve drawdown)",-1.7470532218146293,-3.286172099427701,-0.1518431451791467
+10000.0,3 months,M7 + reserve fatigue (R2),"M7 + reserve cycles, linear (R1)",2.8625881427537556,-1.2728688712187668,7.715736206877974
+10000.0,3 months,"M7 + pressure over the spell, convex (E2)","M7 + pressure over the spell, linear (E1)",1.997909306657968,-1.3464116777485993,5.388880646249266
+0.03,1 month,M6 cycle shape + regime type,M1 + regime type,0.4742844373641834,-2.7921838688534804,3.733376314385489
+0.03,1 month,M7 + FX fatigue m=2,"M7 macro (real overvaluation, spread, reserve drawdown)",0.13978490071309876,-1.2215130397222556,1.446934011210819
+0.03,1 month,M7 + reserve fatigue (R2),"M7 + reserve cycles, linear (R1)",0.3976929948776654,-0.35923154664769336,1.156306625672003
+0.03,1 month,"M7 + pressure over the spell, convex (E2)","M7 + pressure over the spell, linear (E1)",0.12184299236210988,-0.6645706083137762,0.855862706257587
+0.03,3 months,M6 cycle shape + regime type,M1 + regime type,1.846141353883183,-12.394681569143287,15.43776863264635
+0.03,3 months,M7 + FX fatigue m=2,"M7 macro (real overvaluation, spread, reserve drawdown)",-0.38384165384573166,-7.859975260383538,6.671982847576157
+0.03,3 months,M7 + reserve fatigue (R2),"M7 + reserve cycles, linear (R1)",1.88424186131944,-1.8564189617631277,5.661773624368397
+0.03,3 months,"M7 + pressure over the spell, convex (E2)","M7 + pressure over the spell, linear (E1)",1.1224004652585438,-2.545544061247736,4.832599057661786

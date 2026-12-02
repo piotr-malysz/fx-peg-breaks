@@ -1,0 +1,10 @@
+file,fetched_utc,bytes,sha256,url
+bis_daily.csv,2026-12-02 05:05,150133213,3dde0a40816ba0fff51b999ccaef4dccf702ef41da8b38d3618b2f212393bcb3,https://stats.bis.org/api/v1/data/WS_XRU/D...A?format=csv
+bis_monthly.csv,2026-12-02 05:05,17147566,91185b44f7f5a0d23aaef221f92c4f3975ed113bfc45d87bdf0b163a642363fb,https://stats.bis.org/api/v1/data/WS_XRU/M...E?format=csv
+fred_oecd_3m,2026-12-02 05:07,259,a98e5d5568959bf53fb4f082796de7ea4744d54e82e571246d70a5031c6841d8,https://fred.stlouisfed.org/graph/fredgraph.csv?id=IR3TIB01xxM156N
+imf_cpi.csv,2026-12-02 05:06,577624594,34b2ee0142c09fc07fbabcdd01938274a3641dbb0cdb2d0ae39b5b063a75f9b3,"https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI,5.0.0/.CPI._T.IX.M"
+imf_discount.csv,2026-12-02 05:06,6162410,b1c5d91aaa1b76acebe2e12b1e0f992d8c6fbc94d80d63c433e1b3320a1b2e38,"https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/.DISR_RT_PT_A_PT.M"
+imf_money_market.csv,2026-12-02 05:06,6369572,fe3026ea2347803b3f49ce1dbc0a73c5fa164011de4dfd822e7a5a4f9aa70425,"https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/.MMRT_RT_PT_A_PT.M"
+imf_reserves.csv,2026-12-02 05:06,172437615,c69872328e752f2ac5b4de17b769e4a4c1c075c1dc2cb8e45669ac174f86118e,"https://api.imf.org/external/sdmx/2.1/data/IMF.STA,IL,13.0.1/.RXF11_REVS.USD.M"
+irr_anchor.xlsx,2026-12-02 05:01,17365252,baeb6ef4adc11e797bb605ed27eba902d0392f13c80e802cb61f436bf11f1d6e,https://www.ilzetzki.com/_files/ugd/b3763a_4c0cbdb614a54dbda4ce87db5e20a0ee.xlsx?dn=Anchor_monthly_1946-2025.xlsx
+irr_fine.xlsx,2026-12-02 05:01,11114059,ab62b84f3ef8e86ed1ae1e4aa0a186d097d71e5e50e03729677d18f30ec06fe4,https://www.ilzetzki.com/_files/ugd/b3763a_3ca6759e41694e34a7c8d2be1f03f6d2.xlsx?dn=ERA_Classification_Monthly_1940-2025.xlsx
