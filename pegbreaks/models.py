@@ -78,7 +78,7 @@ EXTENDED = {
     "M7 + pressure over the spell, linear (E1)": MACRO + ["emp_last", "E1"],
     "M7 + pressure over the spell, convex (E2)": MACRO + ["emp_last", "E2"],
 }
-# additions from the literature, screened after the extensions (see README)
+# additions from the literature, screened after the extensions (see DETAILS.md)
 CONTEXT = ["cont_region3", "us_rate_ch6", "ctot12", "ctot12_na"]
 LITERATURE = {
     "M7 + regime type": MACRO + REG,
