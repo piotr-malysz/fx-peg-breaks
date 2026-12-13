@@ -29,6 +29,14 @@ likelihood in nats over 17,752 months, with 95 % intervals from resampling count
 - **Watchlist** (daily data to 24 November 2026): Algeria is the clear outlier at 6.6 % within three months (5.2 %
   recalibrated); the hard pegs are at the bottom.
 
+![Fatigue variants against the current state](results/fig1_gains.png)
+
+*Out-of-sample gain of each fatigue variant over the current state of the peg, 3-month horizon; right of zero means the extra term helps.*
+
+![Breaks by decile of predicted risk](results/fig3_lift.png)
+
+*Realised and predicted chance of a break within three months by decile of predicted risk (M8).*
+
 ## How it was done
 
 - **Events:** managed regimes up to ±5 % bands by the Ilzetzki-Reinhart-Rogoff fine codes; a break is a depreciation
@@ -40,19 +48,10 @@ likelihood in nats over 17,752 months, with 95 % intervals from resampling count
 
 ## More
 
-- [DETAILS.md](DETAILS.md): what a portfolio manager can take from it, literature, data, method, every result,
-  notes on the fatigue specification, limitations, outputs and references
+- [DETAILS.md](DETAILS.md): how to install and run it, what a portfolio manager can take from it, literature, data,
+  method, every result, notes on the fatigue specification, limitations, outputs and references
 - [PLAN.md](PLAN.md): the pre-registration
 - [results/watchlist.csv](results/watchlist.csv): current scores; `results/run_log.txt`: the full run
-
-## Quick start
-
-```bash
-pip install -r requirements.txt
-python -m pegbreaks download   # about 1 GB of raw downloads, cached as compact tables in data/
-python -m pegbreaks run        # about 6 minutes; --quick skips the sensitivity runs and the power simulation
-pytest -q                      # synthetic tests, no downloads
-```
 
 ## Data and licence
 
