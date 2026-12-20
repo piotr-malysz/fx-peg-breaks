@@ -1,4 +1,4 @@
-"""Paths, sources and fixed choices of the study (set before the models were fitted, see PLAN.md)."""
+"""Paths, sources and fixed choices of the study."""
 import os
 from pathlib import Path
 

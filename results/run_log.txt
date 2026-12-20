@@ -1,7 +1,7 @@
 Data to 2026-11-24. Events since 1975-01: 694 in 130 countries; with daily exchange rates: 220.
 Hazard panel: 21968 at-risk months, 220 events, 76 countries. Test period 1990-2025: base rate 0.0084 a month.
 
-== Pre-registered walk-forward test ==
+== Main walk-forward test ==
 horizon                                  model  events  months  logloss  gain_vs_ref  ci_low  ci_high  brier  pr_auc
 1 month                            M0 duration     149   17752   0.0470       -19.15  -37.69     0.41 0.0083  0.0185
 1 month                       M1 current state     149   17752   0.0460       0.0000  0.0000   0.0000 0.0083  0.0273
@@ -36,7 +36,7 @@ big63  6.68   NaN   NaN   NaN     1.85     NaN
 D1+D2 18.55 -3.80  3.54   NaN      NaN     NaN
 current-state terms (z): {'dur': -0.65, 'dur2': -0.51, 'dep1': 1.45, 'dev250': 0.89, 'lvol': 2.9, 'res6': -4.69, 'res_na': 2.06} 
 
-== Sensitivity of the pre-registered test ==
+== Sensitivity of the main test ==
                                 run  horizon                  model  events  gain_vs_ref  ci_low  ci_high
                          gate 0.25%  1 month       M1 current state     149       0.0000  0.0000   0.0000
                          gate 0.25%  1 month M2 linear memory (m=1)     149         3.12   -3.27     9.30
