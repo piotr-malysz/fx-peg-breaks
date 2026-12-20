@@ -19,8 +19,7 @@ current state of the peg. This holds whether the damage is:
 - computed on the path of reserves;
 - computed on exchange market pressure.
 
-The test was specified before any model was fitted ([PLAN.md](PLAN.md)) and run walk-forward from 1990 to 2025, on
-149 breaks at a one-month horizon.
+The test was run walk-forward from 1990 to 2025, on 149 breaks at a one-month horizon.
 
 The null is informative, not just a lack of power. In simulations on the real covariates:
 - a fatigue effect as large as the effect of volatility is detected half the time;
@@ -133,7 +132,7 @@ each download.
   | M3 | M1 + fatigue (m > 1) |
   | M4 | M1 + count of recent large moves |
   | M5 | M1 + sequence-dependent damage |
-  | M7 | M1 + real overvaluation, rate spread, reserve drawdown from the spell peak, regime type (added later) |
+  | M7 | M1 + real overvaluation, rate spread, reserve drawdown from the spell peak, regime type (extension) |
   | M8 | M7 + regional peg breaks in the last 3 months, 6-month change of the US 3-month rate, 12-month change of the commodity terms of trade (added last; the watchlist model) |
 
 - **Evaluation.**
@@ -145,8 +144,8 @@ each download.
 
 ## Results
 
-**Pre-registered test.** Each figure is the gain in out-of-sample log likelihood over M1, in nats summed over 17,752
-months ([prereg.csv](results/prereg.csv)).
+**Main test.** Each figure is the gain in out-of-sample log likelihood over M1, in nats summed over 17,752 months
+([main_test.csv](results/main_test.csv)).
 
 | model | 1 month | 3 months |
 |---|---|---|
@@ -275,7 +274,7 @@ pytest -q                      # synthetic tests, no downloads
 |---|---|
 | `run_log.txt` | full console output of the last run |
 | `events.csv` | every break since 1975, with its type, size and whether it is in the hazard sample |
-| `prereg.csv`, `insample.csv`, `sensitivity.csv` | pre-registered test |
+| `main_test.csv`, `insample.csv`, `sensitivity.csv` | main test |
 | `extended.csv`, `extended_pairs.csv` | stronger baseline and other stress variables |
 | `power.csv` | synthetic power study |
 | `literature.csv`, `literature_by_decade.csv` | screen of ten literature-based additions, boosting, M8 by decade |

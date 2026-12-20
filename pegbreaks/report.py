@@ -1,4 +1,4 @@
-"""Full study: events, pre-registered test, sensitivity, extensions, power, oil exporters and the current watchlist."""
+"""Full study: events, main test, sensitivity, extensions, power, oil exporters and the current watchlist."""
 import sys
 import time
 
@@ -53,8 +53,8 @@ def fig_gains(pre, pairs, path):
              "M7 + FX fatigue m=2": "FX-path fatigue (m=2) vs none, macro model",
              "M7 + reserve fatigue (R2)": "reserve-path fatigue (m=2) vs linear (m=1)",
              "M7 + pressure over the spell, convex (E2)": "market-pressure fatigue (squared) vs linear"}
-    panels = ((left, left.model, left.gain_vs_ref, "Pre-registered: memory of the exchange-rate path, vs M1"),
-              (right, right.model.map(short), right.gain, "Added later: convex term vs its linear counterpart"))
+    panels = ((left, left.model, left.gain_vs_ref, "Main test: memory of the exchange-rate path, vs M1"),
+              (right, right.model.map(short), right.gain, "Extensions: convex term vs its linear counterpart"))
     for ax, (d, labels, gain, title) in zip(axes, panels, strict=True):
         yy = np.arange(len(d))
         col = [BLUE if any(k in m for k in ("fatigue", "convex", "sequence")) else INK2 for m in d.model]
@@ -138,15 +138,15 @@ def run(quick=False):
           f"Test period {C.FIRST_TEST_YEAR}-{C.LAST_TEST_YEAR}: base rate "
           f"{y1[f.month.dt.year >= C.FIRST_TEST_YEAR].mean():.4f} a month.\n")
 
-    print("== Pre-registered walk-forward test ==")
+    print("== Main walk-forward test ==")
     pre = []
     for y, lab, h in ((y1, "1 month", 1), (y3, "3 months", 3)):
-        r, _, chosen = models.evaluate(f, y, models.PREREG, label=lab, horizon=h)
+        r, _, chosen = models.evaluate(f, y, models.MAIN, label=lab, horizon=h)
         pre.append(r)
         print(fmt(r))
         print("m chosen in the training windows:", pd.Series(chosen).value_counts().to_dict(), "\n")
     pre = pd.concat(pre)
-    pre.to_csv(C.RESULTS / "prereg.csv", index=False)
+    pre.to_csv(C.RESULTS / "main_test.csv", index=False)
 
     print("== In sample, logit with errors clustered by country ==")
     ins = []
@@ -161,9 +161,9 @@ def run(quick=False):
 
     sens = []
     if not quick:
-        print("== Sensitivity of the pre-registered test ==")
+        print("== Sensitivity of the main test ==")
         keep = ["M1 current state", "M2 linear memory (m=1)", "M3 fatigue m=2", "M5 sequence (beta=0.5)"]
-        sub = {k: models.PREREG[k] for k in keep}
+        sub = {k: models.MAIN[k] for k in keep}
         base_p = panel.build_panel(d["fine"], d["anchor"], d["meta"], d["fx_monthly"])
         runs = [("gate 0.25%", {"gate": 0.0025}, {}, ()), ("gate 1%", {"gate": 0.01}, {}, ()),
                 ("events: raw 10% (Kraay)", {}, {"raw_thr": 0.10}, ()),

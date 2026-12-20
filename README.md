@@ -11,7 +11,7 @@ in the region, a falling US short rate and a fall in the country's commodity ter
 
 ## Key results
 
-220 breaks in 76 countries since 1975; a pre-registered walk-forward test 1990-2025. Gain in out-of-sample log
+220 breaks in 76 countries since 1975; a walk-forward test 1990-2025. Gain in out-of-sample log
 likelihood in nats over 17,752 months, with 95 % intervals from resampling countries.
 
 | Model | 1 month | 3 months |
@@ -43,14 +43,13 @@ likelihood in nats over 17,752 months, with 95 % intervals from resampling count
   of 5 % beyond the past year's median move, or a switch to a float with 5 % depreciation.
 - **Damage:** rainflow on the daily log rate against the anchor over the current spell, cycles counted only once
   closed, damage as the sum of (range / 1 %)^m with m from 1 to 4, plus a sequence-dependent variant.
-- **Evaluation:** pooled logits, each year predicted by a model fitted on earlier months only; the test was written
-  down in [PLAN.md](PLAN.md) before any model was fitted; power from synthetic breaks on the real covariates.
+- **Evaluation:** pooled logits, each year predicted by a model fitted on earlier months only; power
+  from synthetic breaks on the real covariates.
 
 ## More
 
 - [DETAILS.md](DETAILS.md): how to install and run it, what a portfolio manager can take from it, literature, data,
   method, every result, notes on the fatigue specification, limitations, outputs and references
-- [PLAN.md](PLAN.md): the pre-registration
 - [results/watchlist.csv](results/watchlist.csv): current scores; `results/run_log.txt`: the full run
 
 ## Data and licence
