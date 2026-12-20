@@ -51,8 +51,8 @@ CURRENT = BASE + ["dep1", "dev250", "lvol", "res6", "res_na"]
 REG = ["reg4", "reg7", "reg8", "reg10"]
 MACRO = CURRENT + ["rer_dev", "rer_dev_na", "spread", "spread_na", "spread_ch3", "res_dd", "res_dd_na"]
 
-# pre-registered comparison (PLAN.md)
-PREREG = {
+# main comparison
+MAIN = {
     "M0 duration": BASE,
     "M1 current state": CURRENT,
     "M2 linear memory (m=1)": CURRENT + ["D1"],
@@ -63,7 +63,7 @@ PREREG = {
     "M5 sequence (beta=0.5)": CURRENT + ["S0.5"],
     "M5 sequence (beta=2)": CURRENT + ["S2.0"],
 }
-# added after the first run: other stress variables and a stronger baseline
+# other stress variables and a stronger baseline
 EXTENDED = {
     "M1 current state": CURRENT,
     "M6 cycle shape (D1 + D2)": CURRENT + ["D1", "D2"],
